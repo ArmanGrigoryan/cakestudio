@@ -4,7 +4,7 @@
 
 ## Links
 - Repo: https://github.com/ArmanGrigoryan/cakestudio (branch `main`)
-- Live demo: PENDING
+- Live demo: https://cakestudio-blond.vercel.app (Vercel Hobby + Neon free Postgres, eu-central-1)
 - Demo logins (fake): `owner@cakestudio.demo` (owner), `baker@cakestudio.demo` (baker), password `demo1234`
 
 ## Architecture
@@ -13,6 +13,7 @@ Same foundation as 01-07, new domain: CakeSize (servings, base price, lead days)
 ## Verified (actually run)
 - `npx vitest run`: 23 passed (quote 6200+300+300+800, lead = size + most complex decoration, allergens, client price ignored, unknown options, too soon / closed Sun+Mon / past / too far / blackout, inscription validation, capacity 2 -> full -> cancel frees -> refill, 4 simultaneous requests for capacity 2 -> exactly 2, full production workflow, skip rejected, no cancel once in production, quote adjustment only while inquiry).
 - Playwright e2e locally: 4 passed (live quote EUR 88.00 and 4 days notice, too-soon and closed-day messages, request saved, baker moves it through all stages on the board with no skipping and no cancel after production, customer page follows; owner adjusts quote to EUR 99.00 and customer sees it, customer cancels; baker blocked from owner pages; EN/NL/FR homepages).
+- Playwright e2e against the production URL: 4 passed.
 - `npm run build`, `npx tsc --noEmit`, `npx eslint src prisma` clean; `node scripts/check-i18n.mjs` ok.
 
 ## Known limitations
