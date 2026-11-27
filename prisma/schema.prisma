@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  STAFF
+}
+
+// INQUIRY -> QUOTE_SENT -> CONFIRMED -> IN_PRODUCTION -> READY -> COLLECTED. CANCELLED before production starts.
+enum OrderStatus {
+  INQUIRY
+  QUOTE_SENT
+  CONFIRMED
+  IN_PRODUCTION
+  READY
+  COLLECTED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+}
+
+model CakeSize {
+  id             String      @id @default(cuid())
+  slug           String      @unique
+  nameEn         String
+  nameNl         String
+  nameFr         String
+  servings       Int
+  basePriceCents Int
+  leadDays       Int // minimum days between ordering and collection for this size
+  sortOrder      Int         @default(0)
+  active         Boolean     @default(true)
+  orders         CakeOrder[]
+}
+
+model Flavor {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  nameEn          String
+  nameNl          String
+  nameFr          String
+  priceDeltaCents Int         @default(0)
+  allergens       String[] // demo content, editable by the owner
+  dietary         String[]
+  active          Boolean     @default(true)
+  orders          CakeOrder[]
+}
+
+model Filling {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  nameEn          String
+  nameNl          String
+  nameFr          String
+  priceDeltaCents Int         @default(0)
+  allergens       String[]
+  active          Boolean     @default(true)
+  orders          CakeOrder[]
+}
+
+model Decoration {
+  id            String               @id @default(cuid())
+  slug          String               @unique
+  nameEn        String
+  nameNl        String
+  nameFr        String
+  priceCents    Int
+  extraLeadDays Int                  @default(0) // complex decorations need more time
+  active        Boolean              @default(true)
+  lines         CakeOrderDecoration[]
+}
+
+model Blackout {
+  id     String   @id @default(cuid())
+  date   DateTime @unique @db.Date
+  reason String?
+}
+
+// Single-row settings (id = 1).
+model Setting {
+  id             Int    @id
+  dailyCapacity  Int    @default(3) // cakes the bakery can produce per collection day
+  closedWeekdays String @default("0,1") // 0 = Sunday ... (the bakery is closed on these collection days)
+  maxAdvanceDays Int    @default(120)
+}
+
+model CakeOrder {
+  id            String                @id @default(cuid())
+  orderNo       Int                   @unique @default(autoincrement())
+  token         String                @unique
+  status        OrderStatus           @default(INQUIRY)
+  customerName  String
+  customerEmail String
+  customerPhone String?
+  sizeId        String
+  size          CakeSize              @relation(fields: [sizeId], references: [id])
+  flavorId      String
+  flavor        Flavor                @relation(fields: [flavorId], references: [id])
+  fillingId     String
+  filling       Filling               @relation(fields: [fillingId], references: [id])
+  inscription   String? // text on the cake, max 40 chars
+  dietaryNote   String? // free text, e.g. "nut allergy in the family"
+  requestNote   String? // free text design request / reference
+  pickupDate    DateTime              @db.Date
+  priceCents    Int // server-calculated quote at request time
+  paymentNote   String                @default("Simulated payment (demo)")
+  staffNote     String?
+  locale        String                @default("en")
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  decorations   CakeOrderDecoration[]
+
+  @@index([pickupDate, status])
+}
+
+model CakeOrderDecoration {
+  orderId      String
+  order        CakeOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  decorationId String
+  decoration   Decoration @relation(fields: [decorationId], references: [id])
+  priceCents   Int
+
+  @@id([orderId, decorationId])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+}
