@@ -2,14 +2,14 @@
 
 /* CakeStudio identity: warm charcoal, brass and cream, serif display type. */
 :root {
-  --bg: #eef3f6;
-  --surface: #ffffff;
-  --ink: #0e1a2b;
-  --muted: #4d5f73;
-  --line: #cfdbe4;
-  --brass: #0b6f8f;
+  --bg: #fff5f7;
+  --surface: #fffdfd;
+  --ink: #2b1a21;
+  --muted: #6e5560;
+  --line: #f0d6dd;
+  --brass: #b02a55;
   --brass-ink: #ffffff;
-  --charcoal: #0e1a2b;
+  --charcoal: #4a1f33;
   --danger: #a3261c;
   --ok: #2f6b3a;
 }

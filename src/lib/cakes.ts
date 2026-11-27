@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { canTransition, checkPickupDate, quoteCents, requiredLeadDays, validInscription, type OrderStatus } from "@/lib/rules";
+import { canTransition, checkPickupDate, earliestDate, quoteCents, requiredLeadDays, validInscription, type OrderStatus } from "@/lib/rules";
 
 export class CakeError extends Error {
   constructor(
@@ -41,6 +41,12 @@ async function rulesFor(leadDays: number) {
   const s = await getSettings();
   const blackouts = (await db.blackout.findMany({ select: { date: true } })).map((b) => b.date.toISOString().slice(0, 10));
   return { settings: s, rules: { leadDays, closedWeekdays: s.closedWeekdays, blackouts, maxAdvanceDays: s.maxAdvanceDays } };
+}
+
+/** First collection date for a lead time (ignores daily capacity, which is shown per date). */
+export async function earliestFor(leadDays: number, today = todayStr()) {
+  const { rules } = await rulesFor(leadDays);
+  return earliestDate(rules, today);
 }
 
 /** Is the collection date valid for this lead time, and does the day still have production capacity? */
