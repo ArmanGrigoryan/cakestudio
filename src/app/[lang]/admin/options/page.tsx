@@ -40,7 +40,7 @@ export default async function OptionsAdmin({ params }: PageProps<"/[lang]/admin/
                   <input type="hidden" name="kind" value={sec.kind} />
                   <input type="hidden" name="id" value={r.id} />
                   <p className="py-2 font-semibold">{r.name}</p>
-                  <div><label className="label" htmlFor={`p-${r.id}`}>{sec.priceLabel}</label><input id={`p-${r.id}`} name="price" type="number" min={0} step="0.5" defaultValue={(r.cents / 100).toFixed(2)} className="field" /></div>
+                  <div><label className="label" htmlFor={`p-${r.id}`}>{sec.priceLabel}</label><input id={`p-${r.id}`} name="price" type="number" min={0} step="0.01" defaultValue={(r.cents / 100).toFixed(2)} className="field" /></div>
                   {sec.leadLabel ? <div><label className="label" htmlFor={`l-${r.id}`}>{sec.leadLabel}</label><input id={`l-${r.id}`} name="lead" type="number" min={0} max={60} defaultValue={r.lead} className="field" /></div> : <span />}
                   <label className="flex min-h-[44px] items-center gap-2"><input type="checkbox" name="active" defaultChecked={r.active} className="size-5" /> {t.active}</label>
                   <button className="btn">{t.save}</button>

@@ -40,7 +40,7 @@ export default async function OrderDetail({ params }: PageProps<"/[lang]/admin/o
         <form action={setQuote.bind(null, lang, o.id)} className="card mt-4 flex flex-wrap items-end gap-3">
           <div>
             <label className="label" htmlFor="price">{t.price}</label>
-            <input id="price" name="price" type="number" min={0} step="0.5" defaultValue={(o.priceCents / 100).toFixed(2)} disabled={o.status !== "INQUIRY"} className="field w-36" />
+            <input id="price" name="price" type="number" min={0} step="0.01" defaultValue={(o.priceCents / 100).toFixed(2)} disabled={o.status !== "INQUIRY"} className="field w-36" />
           </div>
           <button className="btn" disabled={o.status !== "INQUIRY"}>{t.adjust}</button>
           <p className="basis-full text-sm text-muted">{t.adjustNote}</p>
